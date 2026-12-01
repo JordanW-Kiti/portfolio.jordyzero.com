@@ -2543,3 +2543,58 @@ main video {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+
+/* Home page: link to all the creations, under the latest ones. */
+.see-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Floating "back to top" button (bottom right): visible only while scrolling away from the top. */
+.to-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 20;
+  background: var(--bg);
+  color: var(--ink);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.3s, transform 0.3s, visibility 0s 0.3s, color 0.45s cubic-bezier(0.7, 0, 0.2, 1), border-color 0.45s;
+}
+
+.to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.3s, transform 0.3s, visibility 0s, color 0.45s cubic-bezier(0.7, 0, 0.2, 1), border-color 0.45s;
+}
+
+.to-top svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 720px) {
+  .to-top {
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .to-top,
+  .to-top.is-visible {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* An article screenshot that would fill the whole screen (a close-up): same width as the other screenshots. */
+.article-figure-compact {
+  max-width: 840px;
+  margin-inline: auto;
+}

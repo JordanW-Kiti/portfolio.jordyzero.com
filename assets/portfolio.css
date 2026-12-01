@@ -40,6 +40,22 @@
   font-size: 0.85em;
 }
 
+/* Wide screens: the logo and the controls share the sides equally, so the menu sits in the middle of the page. */
+@media (min-width: 1200px) {
+  .header > .logo,
+  .header > .controls {
+    flex: 1 1 0;
+  }
+
+  .header > .controls {
+    justify-content: flex-end;
+  }
+
+  .header > .nav {
+    flex: 0 0 auto;
+  }
+}
+
 /* Home */
 .pf-hero {
   padding-bottom: 44px;
