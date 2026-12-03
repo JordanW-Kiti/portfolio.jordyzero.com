@@ -11,30 +11,6 @@
   text-transform: uppercase;
 }
 
-/* Languages: in the header controls on wide screens, inside the menu on phones. */
-.pf-languages,
-.pf-nav-languages {
-  display: flex;
-  gap: 4px;
-}
-
-.pf-nav-languages {
-  display: none;
-}
-
-.pf-lang {
-  min-width: 40px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-}
-
-.pf-lang[aria-current="true"] {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
-}
-
 .nav a svg {
   margin-left: 4px;
   font-size: 0.85em;
@@ -314,21 +290,6 @@ figure {
     width: 100%;
     height: auto;
     aspect-ratio: 1 / 1;
-  }
-
-  .pf-languages {
-    display: none;
-  }
-
-  .pf-nav-languages {
-    display: flex;
-    gap: 8px;
-    margin-top: 18px;
-  }
-
-  .pf-nav-languages .pf-lang {
-    min-height: 44px;
-    font-size: 15px;
   }
 
   .products.pf-cards {

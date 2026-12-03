@@ -255,12 +255,112 @@ h3 {
   border-left: 0;
 }
 
-.nav > a:first-child {
+.nav > :first-child {
   margin-left: auto;
 }
 
 .nav > a:last-of-type {
   margin-right: auto;
+}
+
+/* Desktop: the shop categories sit in a "Créations" dropdown. On mobile (max 720px) they stay a flat list. */
+@media (min-width: 721px) {
+  .nav-group {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+  }
+
+  .nav-group-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 10px 6px;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    white-space: nowrap;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .nav-group-toggle:hover,
+  .nav-group-toggle:focus-visible,
+  .nav-group:has([aria-current="page"]) .nav-group-toggle {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .nav-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    min-width: 220px;
+    padding: 6px;
+    background: var(--bg);
+    border: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    transform-origin: top left;
+    pointer-events: none;
+    transition: opacity 160ms ease, transform 200ms ease, visibility 0s 200ms;
+  }
+
+  .nav-menu a {
+    justify-content: flex-start;
+    padding-inline: 12px;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 140ms ease, transform 180ms ease, background 0.18s, color 0.18s;
+  }
+
+  .nav-group-toggle[aria-expanded="true"] + .nav-menu {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    transition: opacity 180ms ease, transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+  }
+
+  .nav-group-toggle[aria-expanded="true"] + .nav-menu a {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Opening: the links follow each other. Closing: they all fade together. */
+  .nav-group-toggle[aria-expanded="true"] + .nav-menu a:nth-child(2) { transition-delay: 30ms; }
+  .nav-group-toggle[aria-expanded="true"] + .nav-menu a:nth-child(3) { transition-delay: 60ms; }
+  .nav-group-toggle[aria-expanded="true"] + .nav-menu a:nth-child(4) { transition-delay: 90ms; }
+  .nav-group-toggle[aria-expanded="true"] + .nav-menu a:nth-child(5) { transition-delay: 120ms; }
+  .nav-group-toggle[aria-expanded="true"] + .nav-menu a:nth-child(6) { transition-delay: 150ms; }
+}
+
+@media (min-width: 721px) and (hover: hover) {
+  .nav-group:hover .nav-menu {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    transition: opacity 180ms ease, transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+  }
+
+  .nav-group:hover .nav-menu a {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .nav-group:hover .nav-menu a:nth-child(2) { transition-delay: 30ms; }
+  .nav-group:hover .nav-menu a:nth-child(3) { transition-delay: 60ms; }
+  .nav-group:hover .nav-menu a:nth-child(4) { transition-delay: 90ms; }
+  .nav-group:hover .nav-menu a:nth-child(5) { transition-delay: 120ms; }
+  .nav-group:hover .nav-menu a:nth-child(6) { transition-delay: 150ms; }
 }
 
 .nav a:hover,
@@ -641,6 +741,11 @@ h3 {
   align-items: center;
   padding-block: 20px;
   border-top: 1px solid var(--line);
+}
+
+/* Over the hero film, the separator line cuts the picture: none. */
+.hero:has(.hero-video) .hero-layout {
+  border-top: 0;
 }
 
 .hero-copy {
@@ -1376,6 +1481,29 @@ details p {
   font-size: 15px;
 }
 
+/* Wide screens, three groups: logo on the left, links in the middle of the screen, search + language + theme on the
+   right (main.js moves the search into .controls). Left and right groups share the free space equally. */
+@media (min-width: 1200px) {
+  .header > .logo,
+  .header > .controls {
+    flex: 1 1 0;
+  }
+
+  .header > .controls {
+    justify-content: flex-end;
+  }
+
+  .header > .nav {
+    flex: 0 0 auto;
+  }
+}
+
+.controls > .collection-search {
+  flex: 0 1 220px;
+  min-width: 0;
+  font-weight: 800;
+}
+
 @media (min-width: 1200px) and (max-width: 1399px) {
   .header {
     gap: 8px;
@@ -1530,26 +1658,35 @@ details p {
     transition-delay: 0s;
   }
 
-  .mobile-menu-ready .nav > a {
+  .nav-group,
+  .nav-menu {
+    display: contents;
+  }
+
+  .nav-group-toggle {
+    display: none;
+  }
+
+  .mobile-menu-ready .nav a {
     opacity: 0;
     transform: translateY(12px);
     transition: opacity 160ms ease, transform 200ms ease;
   }
 
-  .menu-open .nav > a {
+  .menu-open .nav a {
     opacity: 1;
     transform: translateY(0);
     transition-delay: 70ms;
   }
 
-  .menu-open .nav > a:nth-child(2) { transition-delay: 95ms; }
-  .menu-open .nav > a:nth-child(3) { transition-delay: 120ms; }
-  .menu-open .nav > a:nth-child(4) { transition-delay: 145ms; }
-  .menu-open .nav > a:nth-child(5) { transition-delay: 170ms; }
-  .menu-open .nav > a:nth-child(6) { transition-delay: 195ms; }
-  .menu-open .nav > a:nth-child(7) { transition-delay: 220ms; }
-  .menu-open .nav > a:nth-child(8) { transition-delay: 245ms; }
-  .menu-open .nav > a:nth-child(9) { transition-delay: 270ms; }
+  .menu-open .nav-menu > a:nth-child(2) { transition-delay: 95ms; }
+  .menu-open .nav-menu > a:nth-child(3) { transition-delay: 120ms; }
+  .menu-open .nav-menu > a:nth-child(4) { transition-delay: 145ms; }
+  .menu-open .nav-menu > a:nth-child(5) { transition-delay: 170ms; }
+  .menu-open .nav-menu > a:nth-child(6) { transition-delay: 195ms; }
+  .menu-open .nav > a:nth-child(2) { transition-delay: 220ms; }
+  .menu-open .nav > a:nth-child(3) { transition-delay: 245ms; }
+  .menu-open .nav > a:nth-child(4) { transition-delay: 270ms; }
 
   .nav {
     order: 3;
@@ -1576,7 +1713,8 @@ details p {
     justify-content: flex-start;
   }
 
-  .nav > a:first-child {
+  .nav > :first-child,
+  .nav-menu > a:first-child {
     margin-left: 0;
   }
 
@@ -2597,4 +2735,31 @@ main video {
 .article-figure-compact {
   max-width: 840px;
   margin-inline: auto;
+}
+
+/* Privacy policy (pages/privacy.html): one readable column of short sections. */
+.privacy-sections {
+  display: grid;
+  gap: clamp(36px, 5vw, 56px);
+  max-width: 760px;
+  margin-top: clamp(40px, 6vw, 80px);
+}
+
+/* Wide screens: the sections in two columns. */
+@media (min-width: 900px) {
+  .privacy-sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(48px, 6vw, 96px);
+    max-width: none;
+  }
+}
+
+.privacy .article-text h2 {
+  font-size: clamp(24px, 2.6vw, 34px);
+}
+
+.footer-privacy {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

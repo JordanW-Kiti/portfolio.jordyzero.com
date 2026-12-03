@@ -31,13 +31,6 @@ document.getElementById("main-navigation")?.addEventListener("click", event => {
 document.addEventListener("keydown", event => { if (event.key === "Escape") setMenu(false); });
 matchMedia("(min-width: 721px)").addEventListener("change", () => setMenu(false));
 
-// Language: remember the choice for the next visit to portfolio.jordyzero.com
-write("zero-portfolio-language", root.lang);
-document.addEventListener("click", event => {
-  const link = event.target instanceof Element && event.target.closest("a[data-lang]");
-  if (link) write("zero-portfolio-language", link.dataset.lang);
-});
-
 // Works: no right-click "Save as", no dragging images out, and no shortcuts for saving the page, viewing its source
 // or opening the inspector (F12, Ctrl+Shift+I/J/C, Ctrl+U, Ctrl+S, and Cmd+Option+I/J/C, Cmd+Option+U, Cmd+S on a Mac).
 // This only slows down copying: the files a browser shows can never be fully hidden.
