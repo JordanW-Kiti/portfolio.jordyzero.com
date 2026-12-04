@@ -52,7 +52,8 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const heroVideo = document.querySelector(".hero-video");
 const LOADER_GRID_AT = 3050;
 const LOADER_SHORT_SKIP = 2400;
-const LOADER_VIDEO_WAIT = 5000;
+// No extra wait for the hero film after the intro: its poster shows until it plays.
+const LOADER_VIDEO_WAIT = 0;
 const readSession = key => { try { return sessionStorage.getItem(key); } catch { return null; } };
 const writeSession = (key, value) => { try { sessionStorage.setItem(key, value); } catch {} };
 

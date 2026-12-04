@@ -491,7 +491,10 @@ h3 {
   /* Really big: up to 380 px, limited by the screen height so the name still fits below. */
   width: clamp(170px, min(34vw, 42vh), 380px);
   height: clamp(170px, min(34vw, 42vh), 380px);
-  transform: translateY(var(--loader-drop, 80px));
+  /* Alone, the logo sits in the middle of the screen: it starts half of (gap + name height) lower, then rises so
+     the logo + name block is centred. Same values as .loader-stage gap and .loader-name font-size × line-height. */
+  --loader-drop: calc((clamp(8px, 2vw, 24px) + clamp(34px, 7vw, 104px) * 1.06) / 2);
+  transform: translateY(var(--loader-drop));
   animation: loader-logo-up 0.55s cubic-bezier(0.6, 0, 0.2, 1) 1.25s forwards;
 }
 
@@ -514,10 +517,11 @@ h3 {
   padding-inline: 0.06em 0.12em;
 }
 
-/* Same reveal as the hero headline (main.js animateHeroTyping): a straight left-to-right wipe, 35 ms per character. */
+/* Same reveal as the hero headline (main.js animateHeroTyping): a straight left-to-right wipe, 35 ms per character.
+   It starts once the logo has risen (1.25 s + 0.55 s). */
 .loader-word-typed {
   clip-path: inset(0 100% 0 0);
-  animation: loader-type 0.525s linear 1.05s forwards;
+  animation: loader-type 0.525s linear 1.8s forwards;
 }
 
 /* The band sits on the name only, like the box behind "LA CRÉATIVITÉ"; it sweeps from left to right
@@ -590,8 +594,8 @@ h3 {
 }
 
 @keyframes loader-logo-up {
-  from { transform: translateY(var(--loader-drop, 80px)) scale(1); }
-  to { transform: translateY(0) scale(0.92); }
+  from { transform: translateY(var(--loader-drop)); }
+  to { transform: translateY(0); }
 }
 
 @keyframes loader-type {
@@ -1441,16 +1445,6 @@ details p {
   font-size: 0.85em;
 }
 
-.footer-bottom .back-top {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.back-top svg {
-  transform: rotate(-45deg);
-}
-
 .footer-word {
   display: flex;
   align-items: center;
@@ -2125,7 +2119,7 @@ details p {
 .product-page-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  align-items: stretch;
+  align-items: start;
   gap: 40px 56px;
 }
 
@@ -2196,10 +2190,11 @@ details p {
   right: 12px;
 }
 
+/* Top right: the preview watermark sits at the bottom right of the films. */
 .product-carousel-count {
   position: absolute;
+  top: 12px;
   right: 12px;
-  bottom: 12px;
   z-index: 1;
   margin: 0;
   padding: 3px 8px;
@@ -2207,14 +2202,75 @@ details p {
   color: var(--ink);
 }
 
+/* The info column follows the page while the pictures scroll; the button sits right under the text. */
 .product-page-info {
+  position: sticky;
+  top: 24px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 }
 
-.product-page-info .button {
-  margin-top: auto;
+/* Thumbnails under the frame, one per picture or film. */
+.product-thumbs {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  overflow-x: auto;
+}
+
+.product-thumb {
+  flex: 0 0 auto;
+  width: 96px;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.2s, border-color 0.2s;
+}
+
+.product-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-thumb:hover,
+.product-thumb:focus-visible,
+.product-thumb[aria-current] {
+  border-color: var(--ink);
+  opacity: 1;
+}
+
+/* Phones: copy of the buy button fixed at the bottom while the real one is out of sight (main.js initBuyBar). */
+.buy-bar {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .has-buy-bar .buy-bar {
+    position: fixed;
+    right: var(--gutter);
+    bottom: 12px;
+    left: var(--gutter);
+    z-index: 50;
+    display: flex;
+    width: auto;
+    padding: 18px 22px;
+    background: var(--bg);
+    font-size: 17px;
+  }
+
+  .has-buy-bar body {
+    padding-bottom: 84px;
+  }
+
+  .has-buy-bar .to-top {
+    bottom: 96px;
+  }
 }
 
 .product-page-info h1 {
@@ -2245,11 +2301,17 @@ details p {
   font-weight: 800;
 }
 
+.product-page-rating {
+  margin: 0 0 14px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
 .product-page-text {
-  margin: 0 0 28px;
+  margin: 0 0 32px;
   color: var(--muted);
-  font-size: 19px;
-  line-height: 1.7;
+  font-size: clamp(20px, 1.7vw, 25px);
+  line-height: 1.5;
 }
 
 .product-page-info .button {
@@ -2257,6 +2319,11 @@ details p {
   width: 100%;
   padding: 22px 26px;
   font-size: 18px;
+}
+
+/* Price on the right of the buy button, the button gap away from the arrow. */
+.button-price {
+  margin-left: auto;
 }
 
 .product-page-details,
