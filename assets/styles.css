@@ -2812,6 +2812,46 @@ main video {
   margin-top: clamp(40px, 6vw, 80px);
 }
 
+/* Live settings from the dashboard (main.js applySiteConfig): announcement banner, maintenance screen, hero without card. */
+.site-banner {
+  display: block;
+  margin: 0;
+  padding: 10px var(--gutter);
+  color: var(--bg);
+  background: var(--ink);
+  font: 800 12px/1.4 Arial, Helvetica, sans-serif;
+  letter-spacing: .04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+a.site-banner:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-maintenance {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--ink);
+  background: var(--bg);
+  font: 900 clamp(24px, 4vw, 48px)/1.1 Arial, Helvetica, sans-serif;
+  letter-spacing: -.04em;
+  text-align: center;
+}
+
+.is-maintenance body {
+  overflow: hidden;
+}
+
+.hero-layout.is-solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* Wide screens: the sections in two columns. */
 @media (min-width: 900px) {
   .privacy-sections {

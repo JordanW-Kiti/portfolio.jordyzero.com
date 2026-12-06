@@ -218,3 +218,76 @@ if (siteVideos.length && "IntersectionObserver" in window) {
   }, { threshold: 0.4 });
   siteVideos.forEach(video => watcher.observe(video));
 }
+
+// Anonymous visit count (no cookie; the server keeps no IP address): page, origin site, language, phone or computer.
+try {
+  const first = !sessionStorage.getItem("jz-visit");
+  sessionStorage.setItem("jz-visit", "1");
+  if (location.hostname.endsWith("jordyzero.com")) navigator.sendBeacon("https://stickyverse-updates.willyjordan-kiti.workers.dev/v1/visit", new Blob([JSON.stringify({
+    page: location.pathname, ref: document.referrer, lang: document.documentElement.lang, device: matchMedia("(max-width: 720px)").matches ? "mobile" : "desktop", first,
+  })], { type: "text/plain" }));
+} catch {
+  // Storage or beacon unavailable: the visit is simply not counted.
+}
+
+// Changes made from the dashboard (jordyzero.com/admin), read from the update server: hidden or deleted creations leave
+// the grid (their own page shows a short notice); creations added there join the grid and open on /<lang>/creation/.
+// Every value is written as plain text. Without an answer from the server the page stays as built.
+(async () => {
+  let portfolio;
+  try {
+    const response = await fetch("https://stickyverse-updates.willyjordan-kiti.workers.dev/v1/portfolio");
+    if (!response.ok) return;
+    portfolio = await response.json();
+  } catch {
+    return;
+  }
+  const lang = document.documentElement.lang || "fr";
+  const pick = value => (value && (value[lang] || value.fr || value.en || value.nl)) || "";
+  const node = (tag, className, text) => { const element = document.createElement(tag); if (className) element.className = className; if (text) element.textContent = text; return element; };
+  const notice = { fr: ["Cette création n'est plus visible.", "Voir les créations"], nl: ["Deze creatie is niet meer zichtbaar.", "Bekijk de creaties"], en: ["This creation is no longer shown.", "See the creations"] }[lang] || ["This creation is no longer shown.", "See the creations"];
+  const gone = new Set([...portfolio.hidden, ...portfolio.deleted]);
+  document.querySelectorAll(".pf-card[data-slug]").forEach(card => { if (gone.has(card.dataset.slug)) card.remove(); });
+  const slug = location.pathname.split("/").filter(Boolean)[1];
+  if (slug && gone.has(slug) && document.querySelector(".pf-project:not(#pf-live-creation)")) {
+    const section = node("section", "section wrap");
+    const link = node("a", "button", notice[1]);
+    link.href = `/${lang}/work/`;
+    section.append(node("p", "pf-lead", notice[0]), link);
+    document.getElementById("main").replaceChildren(section);
+  }
+  const added = portfolio.added.filter(item => !item.hidden);
+  const grid = document.querySelector(".pf-cards");
+  if (grid) {
+    for (const item of added) {
+      const card = node("article", "product pf-card");
+      const link = node("a", "product-visual");
+      link.href = `/${lang}/creation/?id=${encodeURIComponent(item.id)}`;
+      link.setAttribute("aria-label", pick(item.title));
+      const image = node("img");
+      Object.assign(image, { src: item.images[0], alt: "", loading: "lazy", decoding: "async" });
+      link.append(image);
+      const meta = node("div", "product-meta pf-card-meta");
+      meta.append(node("h2", "pf-card-title", pick(item.title)));
+      if (pick(item.category)) meta.append(node("span", "pf-card-category", pick(item.category)));
+      card.append(link, meta, node("p", "", pick(item.description)));
+      grid.prepend(card);
+    }
+  }
+  const live = document.getElementById("pf-live-creation");
+  if (live) {
+    const item = added.find(entry => entry.id === new URLSearchParams(location.search).get("id"));
+    if (!item) { location.replace(`/${lang}/work/`); return; }
+    document.title = `${pick(item.title)} | ${document.title}`;
+    live.querySelector('[data-live="title"]').textContent = pick(item.title);
+    live.querySelector('[data-live="category"]').textContent = pick(item.category);
+    live.querySelector('[data-live="description"]').textContent = pick(item.description);
+    live.querySelector('[data-live="images"]').replaceChildren(...item.images.map((url, index) => {
+      const figure = node("figure", "pf-media");
+      const image = node("img");
+      Object.assign(image, { src: url, alt: pick(item.title), loading: index ? "lazy" : "eager", decoding: "async" });
+      figure.append(image);
+      return figure;
+    }));
+  }
+})();
