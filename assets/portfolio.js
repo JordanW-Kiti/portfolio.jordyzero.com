@@ -245,6 +245,22 @@ try {
   const lang = document.documentElement.lang || "fr";
   const pick = value => (value && (value[lang] || value.fr || value.en || value.nl)) || "";
   const node = (tag, className, text) => { const element = document.createElement(tag); if (className) element.className = className; if (text) element.textContent = text; return element; };
+  const figure = (url, index, alt) => {
+    const element = node("figure", "pf-media");
+    const image = node("img");
+    Object.assign(image, { src: url, alt, loading: index ? "lazy" : "eager", decoding: "async" });
+    element.append(image);
+    return element;
+  };
+  const renderBlock = (block, index, alt) => {
+    if (block.type === "text") { const text = node("div", "pf-text", pick(block.text)); text.style.whiteSpace = "pre-line"; return text; }
+    if (block.type === "row") {
+      const row = node("div", "pf-row");
+      for (const url of block.urls) { const cell = node("div"); cell.style.setProperty("--pf-flex", "1"); cell.append(figure(url, index, alt)); row.append(cell); }
+      return row;
+    }
+    return block.type === "image" ? figure(block.url, index, alt) : null;
+  };
   const notice = { fr: ["Cette création n'est plus visible.", "Voir les créations"], nl: ["Deze creatie is niet meer zichtbaar.", "Bekijk de creaties"], en: ["This creation is no longer shown.", "See the creations"] }[lang] || ["This creation is no longer shown.", "See the creations"];
   const gone = new Set([...portfolio.hidden, ...portfolio.deleted]);
   document.querySelectorAll(".pf-card[data-slug]").forEach(card => { if (gone.has(card.dataset.slug)) card.remove(); });
@@ -272,6 +288,12 @@ try {
     setText(head, ".pf-category", pick(edit.category), () => head.querySelector("h1").insertAdjacentElement("beforebegin", node("span", "mono pf-category")));
     setText(head, ".pf-lead", pick(edit.description), () => head.appendChild(node("p", "pf-lead")));
     if (pick(edit.title)) document.title = document.title.replace(/^[^|]*\|/, `${pick(edit.title)} |`);
+  }
+  // New layout of a built creation: "keep" blocks put back the built block number index, the others are new.
+  const builtModules = document.querySelector(".pf-project:not(#pf-live-creation) .pf-modules");
+  if (slug && edits[slug]?.blocks?.length && builtModules) {
+    const original = [...builtModules.children];
+    builtModules.replaceChildren(...edits[slug].blocks.map((block, index) => (block.type === "keep" ? original[block.index] : renderBlock(block, index + 1, pick(edits[slug].title) || document.querySelector("h1")?.textContent || ""))).filter(Boolean));
   }
   if (slug && gone.has(slug) && document.querySelector(".pf-project:not(#pf-live-creation)")) {
     const section = node("section", "section wrap");
@@ -306,23 +328,8 @@ try {
     live.querySelector('[data-live="title"]').textContent = pick(item.title);
     live.querySelector('[data-live="category"]').textContent = pick(item.category);
     live.querySelector('[data-live="description"]').textContent = pick(item.description);
-    const figure = (url, index) => {
-      const element = node("figure", "pf-media");
-      const image = node("img");
-      Object.assign(image, { src: url, alt: pick(item.title), loading: index ? "lazy" : "eager", decoding: "async" });
-      element.append(image);
-      return element;
-    };
     // Layout built in the dashboard (blocks); older creations only have their list of images.
     const blocks = item.blocks?.length ? item.blocks : item.images.map(url => ({ type: "image", url }));
-    live.querySelector('[data-live="images"]').replaceChildren(...blocks.map((block, index) => {
-      if (block.type === "text") { const text = node("div", "pf-text", pick(block.text)); text.style.whiteSpace = "pre-line"; return text; }
-      if (block.type === "row") {
-        const row = node("div", "pf-row");
-        for (const url of block.urls) { const cell = node("div"); cell.style.setProperty("--pf-flex", "1"); cell.append(figure(url, index)); row.append(cell); }
-        return row;
-      }
-      return figure(block.url, index);
-    }));
+    live.querySelector('[data-live="images"]').replaceChildren(...blocks.map((block, index) => renderBlock(block, index, pick(item.title))));
   }
 })();
