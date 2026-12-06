@@ -2848,6 +2848,10 @@ a.site-banner:hover {
   overflow: hidden;
 }
 
+.hero-disciplines span:empty {
+  display: none;
+}
+
 .hero-layout.is-solo {
   grid-template-columns: minmax(0, 1fr);
 }

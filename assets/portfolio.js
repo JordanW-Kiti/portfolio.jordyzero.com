@@ -249,6 +249,30 @@ try {
   const gone = new Set([...portfolio.hidden, ...portfolio.deleted]);
   document.querySelectorAll(".pf-card[data-slug]").forEach(card => { if (gone.has(card.dataset.slug)) card.remove(); });
   const slug = location.pathname.split("/").filter(Boolean)[1];
+  // New texts of built creations: on their cards and on their own page; an empty field keeps the built text.
+  const edits = portfolio.edits || {};
+  const setText = (parent, selector, value, make) => {
+    if (!value || !parent) return;
+    const target = parent.querySelector(selector) || make?.();
+    if (target) target.textContent = value;
+  };
+  document.querySelectorAll(".pf-card[data-slug]").forEach(card => {
+    const edit = edits[card.dataset.slug];
+    if (!edit) return;
+    setText(card, ".pf-card-title", pick(edit.title));
+    setText(card, ".pf-card-category", pick(edit.category), () => card.querySelector(".pf-card-meta").appendChild(node("span", "pf-card-category")));
+    setText(card, ":scope > p", pick(edit.description));
+    const link = card.querySelector(".product-visual");
+    if (pick(edit.title) && link) link.setAttribute("aria-label", pick(edit.title));
+  });
+  const head = document.querySelector(".pf-project:not(#pf-live-creation) .pf-project-head");
+  if (slug && edits[slug] && head) {
+    const edit = edits[slug];
+    setText(head, "h1", pick(edit.title));
+    setText(head, ".pf-category", pick(edit.category), () => head.querySelector("h1").insertAdjacentElement("beforebegin", node("span", "mono pf-category")));
+    setText(head, ".pf-lead", pick(edit.description), () => head.appendChild(node("p", "pf-lead")));
+    if (pick(edit.title)) document.title = document.title.replace(/^[^|]*\|/, `${pick(edit.title)} |`);
+  }
   if (slug && gone.has(slug) && document.querySelector(".pf-project:not(#pf-live-creation)")) {
     const section = node("section", "section wrap");
     const link = node("a", "button", notice[1]);
@@ -282,12 +306,23 @@ try {
     live.querySelector('[data-live="title"]').textContent = pick(item.title);
     live.querySelector('[data-live="category"]').textContent = pick(item.category);
     live.querySelector('[data-live="description"]').textContent = pick(item.description);
-    live.querySelector('[data-live="images"]').replaceChildren(...item.images.map((url, index) => {
-      const figure = node("figure", "pf-media");
+    const figure = (url, index) => {
+      const element = node("figure", "pf-media");
       const image = node("img");
       Object.assign(image, { src: url, alt: pick(item.title), loading: index ? "lazy" : "eager", decoding: "async" });
-      figure.append(image);
-      return figure;
+      element.append(image);
+      return element;
+    };
+    // Layout built in the dashboard (blocks); older creations only have their list of images.
+    const blocks = item.blocks?.length ? item.blocks : item.images.map(url => ({ type: "image", url }));
+    live.querySelector('[data-live="images"]').replaceChildren(...blocks.map((block, index) => {
+      if (block.type === "text") { const text = node("div", "pf-text", pick(block.text)); text.style.whiteSpace = "pre-line"; return text; }
+      if (block.type === "row") {
+        const row = node("div", "pf-row");
+        for (const url of block.urls) { const cell = node("div"); cell.style.setProperty("--pf-flex", "1"); cell.append(figure(url, index)); row.append(cell); }
+        return row;
+      }
+      return figure(block.url, index);
     }));
   }
 })();
