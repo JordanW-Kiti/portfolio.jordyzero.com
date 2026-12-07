@@ -244,6 +244,10 @@ try {
   }
   const lang = document.documentElement.lang || "fr";
   const pick = value => (value && (value[lang] || value.fr || value.en || value.nl)) || "";
+  // Page texts changed in the dashboard, for this page's language only (an empty one keeps the built text).
+  for (const [key, value] of Object.entries(portfolio.texts || {})) {
+    if (value?.[lang]) document.querySelectorAll('[data-pf-text="' + key + '"]').forEach(element => { element.textContent = value[lang]; });
+  }
   const node = (tag, className, text) => { const element = document.createElement(tag); if (className) element.className = className; if (text) element.textContent = text; return element; };
   const figure = (url, index, alt) => {
     const element = node("figure", "pf-media");
