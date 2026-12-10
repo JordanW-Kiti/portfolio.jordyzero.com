@@ -258,6 +258,17 @@ try {
   };
   const renderBlock = (block, index, alt) => {
     if (block.type === "text") { const text = node("div", "pf-text", pick(block.text)); text.style.whiteSpace = "pre-line"; return text; }
+    if (block.type === "button") {
+      // Same markup as the buttons of the built pages; the server only lets https and mailto addresses through.
+      const actions = node("div", "actions pf-actions");
+      const link = node("a", "button");
+      link.href = block.url;
+      if (block.url.startsWith("https://") && !block.url.startsWith("https://portfolio.jordyzero.com")) Object.assign(link, { target: "_blank", rel: "noopener" });
+      link.append(node("span", "", pick(block.label)));
+      link.insertAdjacentHTML("beforeend", '<svg aria-hidden="true"><use href="#arrow"/></svg>');
+      actions.append(link);
+      return actions;
+    }
     if (block.type === "row") {
       const row = node("div", "pf-row");
       for (const url of block.urls) { const cell = node("div"); cell.style.setProperty("--pf-flex", "1"); cell.append(figure(url, index, alt)); row.append(cell); }
