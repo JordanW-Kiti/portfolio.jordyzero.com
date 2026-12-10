@@ -263,6 +263,15 @@ try {
       for (const url of block.urls) { const cell = node("div"); cell.style.setProperty("--pf-flex", "1"); cell.append(figure(url, index, alt)); row.append(cell); }
       return row;
     }
+    if (block.type === "video") {
+      const element = node("figure", "pf-media");
+      const video = node("video");
+      Object.assign(video, { src: block.url, controls: true, playsInline: true, preload: "metadata", title: alt, disablePictureInPicture: true });
+      video.setAttribute("controlslist", "nodownload noplaybackrate");
+      video.style.cssText = "display:block;width:100%;max-height:85vh;margin:0 auto;background:#000";
+      element.append(video);
+      return element;
+    }
     return block.type === "image" ? figure(block.url, index, alt) : null;
   };
   const notice = { fr: ["Cette création n'est plus visible.", "Voir les créations"], nl: ["Deze creatie is niet meer zichtbaar.", "Bekijk de creaties"], en: ["This creation is no longer shown.", "See the creations"] }[lang] || ["This creation is no longer shown.", "See the creations"];

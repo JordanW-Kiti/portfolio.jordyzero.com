@@ -1333,6 +1333,30 @@ details p {
   line-height: 1.7;
 }
 
+.news-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.news-button:hover,
+.news-button:focus-visible {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.news-button svg {
+  width: 16px;
+  height: 16px;
+}
+
 .email-row {
   display: flex;
   border-bottom: 1px solid var(--ink);
